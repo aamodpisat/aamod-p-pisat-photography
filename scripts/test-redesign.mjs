@@ -45,6 +45,7 @@ try {
   browser = await chromium.launch({ channel: process.env.REDESIGN_BROWSER_CHANNEL || 'chrome', headless: true });
   for (const viewport of viewports) {
     const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, reducedMotion: 'reduce' });
+    let homeReviews = [];
     for (const route of routes) {
       const page = await context.newPage();
       const pageErrors = [];
@@ -107,6 +108,34 @@ try {
           return { width: rect.width, height: rect.height, fit: getComputedStyle(element.querySelector('img')).objectFit };
         }));
         check(photoSizes.every(size => Math.abs(size.width - photoSizes[0].width) <= 1 && Math.abs(size.height - photoSizes[0].height) <= 1 && size.fit === 'contain'), `${viewport.name} /: portfolio grid frames are uneven or crop images`);
+      }
+      if (route === '/') {
+        const testimonials = page.locator('#home-testimonials');
+        const cards = testimonials.locator('.editorial-testimonial');
+        const count = await cards.count();
+        check(count >= 2, `${viewport.name} /: expected multiple homepage testimonials`);
+        if (count > 0) {
+          await testimonials.scrollIntoViewIfNeeded();
+          homeReviews = await cards.evaluateAll(elements => elements.map(card => {
+            const quote = card.querySelector('blockquote');
+            return {
+              name: card.querySelector('figcaption').textContent.trim(),
+              text: quote.textContent.replace(/[“”]/g, '').replace(/\s+/g, ' ').trim(),
+              fits: quote.scrollHeight <= quote.clientHeight + 1 && quote.scrollWidth <= quote.clientWidth + 1,
+            };
+          }));
+          check(homeReviews.every(review => review.text && review.fits), `${viewport.name} /: testimonial text is empty or clipped`);
+          check(await testimonials.locator('a[href="/testimonials"]').isVisible(), `${viewport.name} /: link to all testimonials missing`);
+          await testimonials.screenshot({ path: `${output}/${viewport.name}-homepage-testimonials.png`, animations: 'disabled' });
+        }
+      }
+      if (route === '/testimonials') {
+        const fullReviews = await page.locator('#reviews article').evaluateAll(elements => elements.map(card => ({
+          name: card.querySelector('.caption').textContent.trim(),
+          text: card.querySelector('blockquote').textContent.replace(/[“”]/g, '').replace(/\s+/g, ' ').trim(),
+        })));
+        check(homeReviews.length === Math.min(4, fullReviews.length), `${viewport.name} /: homepage testimonial count does not match published reviews`);
+        check(homeReviews.every(review => fullReviews.some(full => full.name === review.name && full.text === review.text)), `${viewport.name} /: homepage testimonial differs from full review`);
       }
       if (route === '/portfolio') {
         const tiles = page.locator('section#gallery button');
