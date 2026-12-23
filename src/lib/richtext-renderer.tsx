@@ -302,10 +302,11 @@ export function rteToPlainText(content: unknown): string {
 }
 
 function extractText(nodes: RTENode[]): string {
-  return nodes.map(node => {
-    if (node.text) return node.text;
-    if (node.children) return extractText(node.children);
-    return '';
+  return nodes.map((node, index) => {
+    const text = node.text ?? (node.children ? extractText(node.children) : '');
+    // Keep adjacent RTE paragraphs separate without splitting inline text marks.
+    const paragraphBreak = (node.type === 'p' || node.type === 'paragraph') && index < nodes.length - 1;
+    return text + (paragraphBreak ? '\n' : '');
   }).join('');
 }
 
