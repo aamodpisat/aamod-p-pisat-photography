@@ -161,3 +161,13 @@ The published Kunal and Bhagyashree film has no Contentstack thumbnail, so its c
 - [x] Run TypeScript and the production build with development content.
 
 The redesign suite passed all 13 active routes at both viewport sizes, including interactions and responsive image checks. A separate crawl visited 26 desktop/mobile pages, checked 260 image elements and 11 internal destinations, and found no broken images, browser exceptions, overflow, or broken links. Paired development measurements showed identical image transfer on the sampled routes; six repeated homepage measurements gave median page times of 779 → 725 ms on desktop and 763 → 702 ms on mobile from `origin/main` to the security branch. The production build and TypeScript check passed. The test server now binds to `127.0.0.1` so Next.js 16 can hydrate controls in the same origin used by the browser suite.
+
+## Homepage testimonials (23 December 2026)
+
+- [x] Remove the one-review and 230-character homepage limits; display up to four complete published testimonials in a responsive two/one-column grid.
+- [x] Preserve paragraph boundaries in Contentstack rich text and link to the full testimonials page.
+- [x] Add desktop/mobile regression assertions for testimonial count, complete text, clipping, and the full-review link.
+- [x] Pass TypeScript, production build, and HTTP checks comparing the four rendered homepage reviews with the full testimonials page.
+- [ ] Complete the visual desktop/mobile regression run in an environment where Chrome can launch.
+
+The production homepage returned HTTP 200 with all four published reviews, including the complete 286- and 382-character reviews. The text matched the full testimonials page and the multi-paragraph review retained its paragraph boundary. The browser suite could not complete in this execution environment: Turbopack failed to start its FSEvents watcher, and Chrome aborted when the suite was retried against the compiled production server. No CMS content or credentials were changed.
