@@ -168,6 +168,6 @@ The redesign suite passed all 13 active routes at both viewport sizes, including
 - [x] Preserve paragraph boundaries in Contentstack rich text and link to the full testimonials page.
 - [x] Add desktop/mobile regression assertions for testimonial count, complete text, clipping, and the full-review link.
 - [x] Pass TypeScript, production build, and HTTP checks comparing the four rendered homepage reviews with the full testimonials page.
-- [ ] Complete the visual desktop/mobile regression run in an environment where Chrome can launch.
+- [x] Complete the visual desktop/mobile regression run in an environment where Chrome can launch.
 
-The production homepage returned HTTP 200 with all four published reviews, including the complete 286- and 382-character reviews. The text matched the full testimonials page and the multi-paragraph review retained its paragraph boundary. The browser suite could not complete in this execution environment: Turbopack failed to start its FSEvents watcher, and Chrome aborted when the suite was retried against the compiled production server. No CMS content or credentials were changed.
+The production homepage returned HTTP 200 with all four published reviews, including the complete 286- and 382-character reviews. The text matched the full testimonials page and the multi-paragraph review retained its paragraph boundary. On 25 December, the development-content browser suite passed all 13 routes at desktop and mobile sizes, including testimonial count, complete text, clipping, and full-review link checks. The captured testimonial screenshots show the two-column desktop and single-column mobile layouts without clipped cards. No CMS content or credentials were changed.
